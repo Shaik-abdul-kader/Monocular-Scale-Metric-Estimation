@@ -206,29 +206,12 @@ public:
         frame_id_ = declare_parameter<std::string>("frame_id", "");
         child_frame_id_ = declare_parameter<std::string>("child_frame_id", "");
 
-        // Empty = no CSV output
-        const std::string csv_path = declare_parameter<std::string>("csv_path", "");
 
         if (window_frames_ < 1)
             throw std::invalid_argument("window_frames must be at least 1.");
 
         if (forgetting_ <= 0.0 || forgetting_ > 1.0)
             throw std::invalid_argument("forgetting must be in (0, 1].");
-
-        // -------------------------------------------------
-        // CSV
-        // -------------------------------------------------
-
-        if (!csv_path.empty())
-        {
-            csv_.open(csv_path, std::ios::out | std::ios::trunc);
-
-            if (!csv_.is_open())
-                throw std::runtime_error("Unable to open CSV file: " + csv_path);
-
-            csv_ << "timestamp,lambda,x,y,z,qx,qy,qz,qw," "bias_x,bias_y,bias_z,stable\n";
-            csv_ << std::fixed << std::setprecision(9);
-        }
 
         // -------------------------------------------------
         // Publisher and subscribers
@@ -608,8 +591,7 @@ private:
             return;
 
         // Rotation applied to VO vectors on output
-        const Eigen::Matrix3d R_out =
-            rotate_to_gravity_frame_ ? R_vo_to_world_ : Eigen::Matrix3d::Identity();
+        const Eigen::Matrix3d R_out = rotate_to_gravity_frame_ ? R_vo_to_world_ : Eigen::Matrix3d::Identity();
 
         if (!metric_initialized_)
         {
@@ -627,24 +609,6 @@ private:
         const Eigen::Vector3d velocity_world = lambda_ * R_out * delta / dt;
 
         const Eigen::Quaterniond orientation_out = (Eigen::Quaterniond(R_out) * orientation).normalized();
-
-        if (csv_.is_open())
-        {
-            csv_ << static_cast<double>(stamp_ns) * 1e-9 << ","
-                 << lambda_ << ","
-                 << metric_position_.x() << ","
-                 << metric_position_.y() << ","
-                 << metric_position_.z() << ","
-                 << orientation_out.x() << ","
-                 << orientation_out.y() << ","
-                 << orientation_out.z() << ","
-                 << orientation_out.w() << ","
-                 << bias_.x() << ","
-                 << bias_.y() << ","
-                 << bias_.z() << ","
-                 << (stable_ ? 1 : 0) << "\n";
-            csv_.flush();
-        }
 
         if (publish_only_when_stable_ && !stable_)
             return;
