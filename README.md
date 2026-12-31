@@ -90,9 +90,7 @@ The processing pipeline is:
 The relationship between VO displacement and metric displacement is:
 
 $$
-\Delta \mathbf{p}_{\mathrm{metric}}
-=
-\lambda R \Delta \mathbf{p}_{\mathrm{vo}}
+\Delta p_{metric} = \lambda R \Delta p_{vo}
 $$
 
 where:
@@ -134,13 +132,7 @@ $$
 The VO second difference is:
 
 $$
-\boxed{
-\mathbf{d}_{vo}
-=
-(\mathbf{p}_2-\mathbf{p}_0)
--
-r(\mathbf{p}_1-\mathbf{p}_0)
-}
+\boxed{\mathbf{d}_{vo} = (\mathbf{p}_2-\mathbf{p}_0) - r(\mathbf{p}_1-\mathbf{p}_0)}
 $$
 
 For the IMU, acceleration is integrated twice from $t_0$, assuming zero initial velocity and position.
@@ -154,11 +146,7 @@ $$
 The IMU second difference becomes:
 
 $$
-\boxed{
-\mathbf{d}_{imu}
-=
-\mathbf{P}_2-r\mathbf{P}_1
-}
+\boxed{\mathbf{d}_{imu}=\mathbf{P}_2-r\mathbf{P}_1}
 $$
 
 The initial velocity contribution cancels:
@@ -179,21 +167,13 @@ The IMU displacement can contain errors due to accelerometer bias and attitude e
 The estimation model is:
 
 $$
-\boxed{
-\mathbf{d}_{imu,k}
-=
-\lambda R\mathbf{d}_{vo,k}
-+
-c_k\mathbf{b}
-}
+\boxed{d_{imu,k} = \lambda R d_{vo,k} + c_k b}
 $$
 
 where:
 
 $$
-\boxed{
-c_k=\frac{1}{2}T_{02}T_{12}
-}
+\boxed{c_k=\frac{1}{2}T_{02}T_{12}}
 $$
 
 - $\mathbf{b}$ is a constant world-frame acceleration bias.
@@ -219,40 +199,23 @@ S_{cb}=\sum_k c_k\mathbf{d}_{vo,k}
 $$
 
 $$
-S_{ab}
-=
-\sum_k
-\mathbf{d}_{imu,k}
-\mathbf{d}_{vo,k}^{T}
+S_{ab}=\sum_k \mathbf{d}_{imu,k}\mathbf{d}_{vo,k}^{T}
 $$
 
 $$
-S_{bb}
-=
-\sum_k
-\left\|\mathbf{d}_{vo,k}\right\|^2
+S_{bb} = \sum_k \left\|\mathbf{d}_{vo,k}\right\|^2
 $$
 
 The projected cross-covariance matrix is:
 
 $$
-\boxed{
-H=
-S_{ab}
--
-\frac{S_{ca}S_{cb}^{T}}{S_{cc}}
-}
+\boxed{H= S_{ab} - \frac{S_{ca}S_{cb}^{T}}{S_{cc}}}
 $$
 
 The projected VO energy is:
 
 $$
-\boxed{
-B=
-S_{bb}
--
-\frac{\left\|S_{cb}\right\|^2}{S_{cc}}
-}
+B = S_{bb} - \frac{\left\|S_{cb}\right\|^2}{S_{cc}}
 $$
 
 Perform Singular Value Decomposition:
@@ -264,20 +227,13 @@ $$
 The rotation is estimated using:
 
 $$
-\boxed{
-R=USV^T
-}
+\boxed{R=USV^T}
 $$
 
 where:
 
 $$
-S=
-\begin{bmatrix}
-1&0&0\\
-0&1&0\\
-0&0&\det(UV^T)
-\end{bmatrix}
+\boxed{S = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & \det(UV^T) \end{bmatrix}}
 $$
 
 ensures a proper rotation with determinant $+1$.
@@ -285,24 +241,13 @@ ensures a proper rotation with determinant $+1$.
 The metric scale is:
 
 $$
-\boxed{
-\lambda=
-\frac{\mathrm{tr}(\Sigma S)}{B}
-}
+\boxed{\lambda= \frac{\mathrm{tr}(\Sigma S)}{B}}
 $$
 
 Finally, the acceleration bias is recovered as:
 
 $$
-\boxed{
-\mathbf{b}
-=
-\frac{
-S_{ca}-\lambda R S_{cb}
-}{
-S_{cc}
-}
-}
+\boxed{\mathbf{b} = \frac{ S_{ca}-\lambda R S_{cb}}{S_{cc}}}
 $$
 
 This provides a closed-form solution for metric scale, rotation, and constant acceleration bias.
@@ -314,17 +259,7 @@ This provides a closed-form solution for metric scale, rotation, and constant ac
 The IMU acceleration is transformed into the gravity-aligned world frame using the IMU orientation.
 
 $$
-\boxed{
-\mathbf{a}_w(t)
-=
-R_{wb}(t)\mathbf{a}_b(t)
--
-\begin{bmatrix}
-0\\
-0\\
-g
-\end{bmatrix}
-}
+\boxed{\mathbf{a}_w(t) = R_{wb}(t)\mathbf{a}_b(t) - \begin{bmatrix} 0 \\ 0 \\ g \end{bmatrix}}
 $$
 
 where:
@@ -342,37 +277,19 @@ The IMU acceleration is integrated using midpoint integration.
 For two consecutive samples:
 
 $$
-\mathbf{a}_m
-=
-\frac{
-\mathbf{a}_{i-1}+\mathbf{a}_i
-}{2}
+\mathbf{a}_m = \frac{ \mathbf{a}_{i-1}+\mathbf{a}_i}{2}
 $$
 
 Velocity update:
 
 $$
-\boxed{
-\mathbf{v}_i
-=
-\mathbf{v}_{i-1}
-+
-\mathbf{a}_m\Delta t
-}
+\boxed{\mathbf{v}_i = \mathbf{v}_{i-1} + \mathbf{a}_m\Delta t}
 $$
 
 Position update:
 
 $$
-\boxed{
-\mathbf{P}_i
-=
-\mathbf{P}_{i-1}
-+
-\mathbf{v}_{i-1}\Delta t
-+
-\frac{1}{2}\mathbf{a}_m\Delta t^2
-}
+\boxed{\mathbf{P}_i = \mathbf{P}_{i-1} + \mathbf{v}_{i-1}\Delta t + \frac{1}{2}\mathbf{a}_m\Delta t^2}
 $$
 
 Linear interpolation is used to obtain IMU measurements at the exact VO timestamps. Quaternion SLERP is used for orientation interpolation.
@@ -386,9 +303,7 @@ The estimator processes VO odometry using a sliding window.
 For a window containing $N$ odometry intervals, three positions are selected:
 
 $$
-\mathbf{p}_0,\quad
-\mathbf{p}_1,\quad
-\mathbf{p}_2
+\mathbf{p}_0,\quad \mathbf{p}_1,\quad \mathbf{p}_2
 $$
 
 The algorithm calculates the VO and IMU second differences and adds valid measurement pairs to the estimator.
@@ -415,23 +330,13 @@ The implementation maintains a history of recent scale estimates.
 Scale stability is evaluated using the relative spread of the estimates:
 
 $$
-\boxed{
-\mathrm{Spread}
-=
-\frac{
-\lambda_{\max}-\lambda_{\min}
-}{
-\lambda
-}
-}
+\boxed{\mathrm{Spread} = \frac{\lambda_{\max}-\lambda_{\min}}{ \lambda}}
 $$
 
 The scale is considered stable when:
 
 $$
-\mathrm{Spread}
-<
-\mathrm{stability\ threshold}
+\mathrm{Spread} < \mathrm{stability\ threshold}
 $$
 
 The node can optionally publish metric odometry only after the scale becomes stable.
@@ -443,25 +348,13 @@ Once a valid scale estimate is available, the VO translation is converted into m
 For consecutive VO positions:
 
 $$
-\boxed{
-\Delta\mathbf{p}_{vo}
-=
-\mathbf{p}_{vo,k}
--
-\mathbf{p}_{vo,k-1}
-}
+\boxed{\Delta\mathbf{p}_{vo} = \mathbf{p}_{vo,k} - \mathbf{p}_{vo,k-1}}
 $$
 
 Metric position is updated as:
 
 $$
-\boxed{
-\mathbf{p}_{metric,k}
-=
-\mathbf{p}_{metric,k-1}
-+
-\lambda R\Delta\mathbf{p}_{vo}
-}
+\boxed{\mathbf{p}_{metric,k} = \mathbf{p}_{metric,k-1} + \lambda R\Delta\mathbf{p}_{vo}}
 $$
 
 The rotation can optionally be applied to express the metric trajectory in the gravity-aligned IMU world frame.
@@ -469,15 +362,7 @@ The rotation can optionally be applied to express the metric trajectory in the g
 Metric velocity is calculated as:
 
 $$
-\boxed{
-\mathbf{v}_{metric}
-=
-\frac{
-\lambda R\Delta\mathbf{p}_{vo}
-}{
-\Delta t
-}
-}
+\boxed{\mathbf{v}_{metric} = \frac{\lambda R\Delta\mathbf{p}_{vo}}{\Delta t}}
 $$
 
 The velocity is converted into the child/body frame before publishing the ROS 2 odometry message.
