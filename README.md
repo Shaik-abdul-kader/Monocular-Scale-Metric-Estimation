@@ -89,6 +89,7 @@ The processing pipeline is:
 
 The relationship between VO displacement and metric displacement is:
 
+
 $$
 \Delta p_{metric} = \lambda R \Delta p_{vo}
 $$
@@ -152,10 +153,7 @@ $$
 The initial velocity contribution cancels:
 
 $$
-\mathbf{v}_0T_{02}
--
-r\mathbf{v}_0T_{01}
-=0
+\mathbf{v}_0T_{02}-r\mathbf{v}_0T_{01} =0
 $$
 
 Therefore, the method does not require knowledge of the initial velocity.
@@ -167,7 +165,7 @@ The IMU displacement can contain errors due to accelerometer bias and attitude e
 The estimation model is:
 
 $$
-\boxed{d_{imu,k} = \lambda R d_{vo,k} + c_k b}
+\boxed{\mathbf{d}_{imu,k} = \lambda R \mathbf{d}_{vo,k} + c_k\mathbf{b}}
 $$
 
 where:
