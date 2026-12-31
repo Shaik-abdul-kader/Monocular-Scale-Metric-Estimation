@@ -133,13 +133,7 @@ $$
 The VO second difference is:
 
 $$
-\boxed{
-\mathbf{d}_{vo}
-=
-(\mathbf{p}_2-\mathbf{p}_0)
--
-r(\mathbf{p}_1-\mathbf{p}_0)
-}
+\boxed{\mathbf{d}_{vo} =(\mathbf{p}_2-\mathbf{p}_0) - r(\mathbf{p}_1-\mathbf{p}_0)}
 $$
 
 For the IMU, acceleration is integrated twice from $t_0$, assuming zero initial velocity and position.
@@ -153,20 +147,13 @@ $$
 The IMU second difference becomes:
 
 $$
-\boxed{
-\mathbf{d}_{imu}
-=
-\mathbf{P}_2-r\mathbf{P}_1
-}
+\boxed{\mathbf{d}_{imu}=\mathbf{P}_2-r\mathbf{P}_1}
 $$
 
 The initial velocity contribution cancels:
 
 $$
-\mathbf{v}_0T_{02}
--
-r\mathbf{v}_0T_{01}
-=0
+\mathbf{v}_0T_{02}-r\mathbf{v}_0T_{01} =0
 $$
 
 Therefore, the method does not require knowledge of the initial velocity.
@@ -178,13 +165,7 @@ The IMU displacement can contain errors due to accelerometer bias and attitude e
 The estimation model is:
 
 $$
-\boxed{
-\mathbf{d}_{imu,k}
-=
-\lambda R\mathbf{d}_{vo,k}
-+
-c_k\mathbf{b}
-}
+\boxed{\mathbf{d}_{imu,k}=\lambdaR \mathbf{d}_{vo,k}+c_k\mathbf{b}}
 $$
 
 where:
