@@ -165,7 +165,7 @@ class AlignedScaleOdom : public rclcpp::Node
 {
 public:
 
-    AlignedScaleOdom() : Node("aligned_scale_odom")
+    AlignedScaleOdom() : Node("scale_metric_estimation")
     {
         // -------------------------------------------------
         // Parameters

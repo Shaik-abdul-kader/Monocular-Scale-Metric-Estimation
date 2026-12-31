@@ -1,0 +1,36 @@
+# Parameters for the aligned_scale_odom node (src/aligned_scale_odom.cpp)
+#
+# Run:
+#   ros2 run inertial_odom aligned_scale_odom --ros-args \
+#     --params-file ~/workspace/src/inertial_odom/config/aligned_scale_odom.yaml
+#
+# Parameters are read once at startup: restart the node after editing.
+
+/scale_metric_estimation:
+  ros__parameters:
+
+    # ---------------- Topics ----------------
+    imu_topic: "/cube/imu"               # sensor_msgs/Imu, must carry orientation (used to remove gravity)
+    odom_topic: "/orb_slam3/odom"        # Monocular VO input (nav_msgs/Odometry, unknown scale)
+    metric_odom_topic: "/metric_odom"    # Scaled output (nav_msgs/Odometry)
+
+    # ---------------- Estimator ----------------
+    window_frames: 36                    # VO frames between t0, t1 and t2 (window = 2x this).
+                                         # 36 is about 5.8 s at 13 Hz. Shorter (12) gave too little
+                                         # acceleration signal; try 24 to 48.
+    min_imu_displacement: 0.005          # [m] Windows with a smaller IMU second difference are skipped
+    gravity: 9.80665                     # [m/s^2]
+    forgetting: 1.0                      # 1.0 = use all history (constant scale).
+                                         # < 1.0 (e.g. 0.999) follows slow monocular scale drift,
+                                         # at the cost of a noisier estimate.
+
+    # ---------------- Stability / publishing ----------------
+    stability_threshold: 0.02            # Flagged STABLE when the last 30 estimates agree within 2 %
+    publish_only_when_stable: false      # true = publish nothing until the scale is STABLE
+
+    # ---------------- Output frames ----------------
+    rotate_to_gravity_frame: false       # false: output in VO world axes (metric units)
+                                         # true : rotated into the gravity-aligned IMU world frame
+                                         #        using the estimated VO -> world rotation
+    frame_id: "odom"                         # Output header frame; "" = copy from input odometry
+    child_frame_id: "base_link"                   # Output child frame; "" = copy from input odometry
