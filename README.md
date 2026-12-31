@@ -89,10 +89,9 @@ The processing pipeline is:
 
 The relationship between VO displacement and metric displacement is:
 
+
 $$
-\Delta \mathbf{p}_{\mathrm{metric}}
-=
-\lambda R \Delta \mathbf{p}_{\mathrm{vo}}
+\Delta p_{metric} = \lambda R \Delta p_{vo}
 $$
 
 where:
