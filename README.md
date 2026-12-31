@@ -87,28 +87,23 @@ The processing pipeline is:
 
 ### 3.1 Monocular Scale Ambiguity
 
-The monocular VO position is represented as:
+The relationship between VO displacement and metric displacement is:
 
 $$
-\mathbf p_{vo}(t)
-$$
-
-Since monocular VO does not directly provide metric translation, the relationship between VO displacement and metric displacement is:
-
-$$
-\Delta \mathbf p_{metric}
+\Delta \mathbf{p}_{\mathrm{metric}}
 =
-\lambda R\Delta \mathbf p_{vo}
+\lambda R \Delta \mathbf{p}_{\mathrm{vo}}
 $$
 
 where:
 
-- \(\lambda\) is the unknown metric scale.
-- \(R\) is the rotation from the VO world frame to the gravity-aligned IMU world frame.
+- $\lambda$ is the unknown metric scale.
+- $R$ is the rotation from the VO world frame to the gravity-aligned IMU world frame.
 
-The objective is to estimate both \(\lambda\) and \(R\).
+The objective is to estimate both $\lambda$ and $R$.
 
-### 3.2 Velocity-Independent Second Differences
+
+## 3.2 Velocity-Independent Second Differences
 
 Consider three odometry timestamps:
 
@@ -140,43 +135,44 @@ The VO second difference is:
 
 $$
 \boxed{
-\mathbf d_{vo}
+\mathbf{d}_{vo}
 =
-(\mathbf p_2-\mathbf p_0)
+(\mathbf{p}_2-\mathbf{p}_0)
 -
-r(\mathbf p_1-\mathbf p_0)
+r(\mathbf{p}_1-\mathbf{p}_0)
 }
 $$
 
-For the IMU, acceleration is integrated twice from \(t_0\), assuming zero initial velocity and position.
+For the IMU, acceleration is integrated twice from $t_0$, assuming zero initial velocity and position.
 
-Let the resulting positions at \(t_1\) and \(t_2\) be:
+Let the resulting positions at $t_1$ and $t_2$ be:
 
 $$
-\mathbf P_1,\quad \mathbf P_2
+\mathbf{P}_1,\quad \mathbf{P}_2
 $$
 
 The IMU second difference becomes:
 
 $$
 \boxed{
-\mathbf d_{imu}
+\mathbf{d}_{imu}
 =
-\mathbf P_2-r\mathbf P_1
+\mathbf{P}_2-r\mathbf{P}_1
 }
 $$
 
 The initial velocity contribution cancels:
 
 $$
-\mathbf v_0T_{02}
+\mathbf{v}_0T_{02}
 -
-r\mathbf v_0T_{01}=0
+r\mathbf{v}_0T_{01}
+=0
 $$
 
 Therefore, the method does not require knowledge of the initial velocity.
 
-### 3.3 Bias Compensation
+## 3.3 Bias Compensation
 
 The IMU displacement can contain errors due to accelerometer bias and attitude errors.
 
@@ -184,29 +180,29 @@ The estimation model is:
 
 $$
 \boxed{
-\mathbf d_{imu,k}
+\mathbf{d}_{imu,k}
 =
-\lambda R\mathbf d_{vo,k}
+\lambda R\mathbf{d}_{vo,k}
 +
-c_k\mathbf b
+c_k\mathbf{b}
 }
 $$
 
 where:
 
 $$
+\boxed{
 c_k=\frac{1}{2}T_{02}T_{12}
+}
 $$
 
-and:
-
-- \(\mathbf b\) is a constant world-frame acceleration bias.
-- \(c_k\) represents the second-difference response to constant acceleration.
-- \(k\) represents the estimation window.
+- $\mathbf{b}$ is a constant world-frame acceleration bias.
+- $c_k$ represents the second-difference response to constant acceleration.
+- $k$ represents the estimation window.
 
 The bias term is eliminated by projecting the measurements onto the subspace orthogonal to the bias regressor.
 
-### 3.4 Bias-Eliminated Procrustes Estimation
+## 3.4 Bias-Eliminated Procrustes Estimation
 
 The estimator maintains the following running sums:
 
@@ -215,33 +211,48 @@ S_{cc}=\sum_k c_k^2
 $$
 
 $$
-S_{ca}=\sum_k c_k\mathbf d_{imu,k}
+S_{ca}=\sum_k c_k\mathbf{d}_{imu,k}
 $$
 
 $$
-S_{cb}=\sum_k c_k\mathbf d_{vo,k}
+S_{cb}=\sum_k c_k\mathbf{d}_{vo,k}
 $$
 
 $$
-S_{ab}=\sum_k
-\mathbf d_{imu,k}\mathbf d_{vo,k}^{T}
+S_{ab}
+=
+\sum_k
+\mathbf{d}_{imu,k}
+\mathbf{d}_{vo,k}^{T}
 $$
 
 $$
-S_{bb}=\sum_k
-\|\mathbf d_{vo,k}\|^2
+S_{bb}
+=
+\sum_k
+\left\|\mathbf{d}_{vo,k}\right\|^2
 $$
 
 The projected cross-covariance matrix is:
 
 $$
-H=S_{ab}-\frac{S_{ca}S_{cb}^{T}}{S_{cc}}
+\boxed{
+H=
+S_{ab}
+-
+\frac{S_{ca}S_{cb}^{T}}{S_{cc}}
+}
 $$
 
 The projected VO energy is:
 
 $$
-B=S_{bb}-\frac{\|S_{cb}\|^2}{S_{cc}}
+\boxed{
+B=
+S_{bb}
+-
+\frac{\left\|S_{cb}\right\|^2}{S_{cc}}
+}
 $$
 
 Perform Singular Value Decomposition:
@@ -258,14 +269,25 @@ R=USV^T
 }
 $$
 
-where \(S\) ensures a proper rotation with determinant \(+1\).
+where:
+
+$$
+S=
+\begin{bmatrix}
+1&0&0\\
+0&1&0\\
+0&0&\det(UV^T)
+\end{bmatrix}
+$$
+
+ensures a proper rotation with determinant $+1$.
 
 The metric scale is:
 
 $$
 \boxed{
 \lambda=
-\frac{\operatorname{trace}(\Sigma S)}{B}
+\frac{\mathrm{tr}(\Sigma S)}{B}
 }
 $$
 
@@ -273,14 +295,17 @@ Finally, the acceleration bias is recovered as:
 
 $$
 \boxed{
-\mathbf b=
-\frac{S_{ca}-\lambda R S_{cb}}{S_{cc}}
+\mathbf{b}
+=
+\frac{
+S_{ca}-\lambda R S_{cb}
+}{
+S_{cc}
+}
 }
 $$
 
 This provides a closed-form solution for metric scale, rotation, and constant acceleration bias.
-
----
 
 ## 4. IMU Processing
 
@@ -289,20 +314,24 @@ This provides a closed-form solution for metric scale, rotation, and constant ac
 The IMU acceleration is transformed into the gravity-aligned world frame using the IMU orientation.
 
 $$
-\mathbf a_w(t)
+\boxed{
+\mathbf{a}_w(t)
 =
-R_{wb}(t)\mathbf a_b(t)
+R_{wb}(t)\mathbf{a}_b(t)
 -
 \begin{bmatrix}
-0\\0\\g
+0\\
+0\\
+g
 \end{bmatrix}
+}
 $$
 
 where:
 
-- \(R_{wb}\) is the body-to-world rotation.
-- \(\mathbf a_b\) is the measured accelerometer acceleration.
-- \(g=9.80665\ \text{m/s}^2\).
+- $R_{wb}$ is the body-to-world rotation.
+- $\mathbf{a}_b$ is the measured accelerometer acceleration.
+- $g=9.80665\ \text{m/s}^2$.
 
 The implementation assumes a world frame with positive Z pointing upwards and an IMU orientation quaternion that rotates body-frame vectors into the world frame.
 
@@ -313,42 +342,53 @@ The IMU acceleration is integrated using midpoint integration.
 For two consecutive samples:
 
 $$
-\mathbf a_m=
-\frac{\mathbf a_{i-1}+\mathbf a_i}{2}
+\mathbf{a}_m
+=
+\frac{
+\mathbf{a}_{i-1}+\mathbf{a}_i
+}{2}
 $$
 
 Velocity update:
 
 $$
-\mathbf v_i=
-\mathbf v_{i-1}+\mathbf a_m\Delta t
+\boxed{
+\mathbf{v}_i
+=
+\mathbf{v}_{i-1}
++
+\mathbf{a}_m\Delta t
+}
 $$
 
 Position update:
 
 $$
-\mathbf P_i=
-\mathbf P_{i-1}
+\boxed{
+\mathbf{P}_i
+=
+\mathbf{P}_{i-1}
 +
-\mathbf v_{i-1}\Delta t
+\mathbf{v}_{i-1}\Delta t
 +
-\frac{1}{2}\mathbf a_m\Delta t^2
+\frac{1}{2}\mathbf{a}_m\Delta t^2
+}
 $$
 
 Linear interpolation is used to obtain IMU measurements at the exact VO timestamps. Quaternion SLERP is used for orientation interpolation.
 
 IMU integration windows containing gaps larger than the configured maximum are rejected.
 
----
-
 ## 5. Scale Estimation
 
 The estimator processes VO odometry using a sliding window.
 
-For a window containing \(N\) odometry intervals, three positions are selected:
+For a window containing $N$ odometry intervals, three positions are selected:
 
 $$
-\mathbf p_0,\quad \mathbf p_1,\quad \mathbf p_2
+\mathbf{p}_0,\quad
+\mathbf{p}_1,\quad
+\mathbf{p}_2
 $$
 
 The algorithm calculates the VO and IMU second differences and adds valid measurement pairs to the estimator.
@@ -360,15 +400,13 @@ This makes each estimation update computationally efficient.
 A forgetting factor can optionally discount older measurements:
 
 $$
-0<f\leq1
+0 < f \leq 1
 $$
 
-- \(f=1\): All historical measurements have equal weight.
-- \(f<1\): Older measurements gradually lose influence.
+- $f=1$: All historical measurements have equal weight.
+- $f<1$: Older measurements gradually lose influence.
 
 The estimator reports scale only after collecting the minimum required number of valid measurement pairs.
-
----
 
 ## 6. Scale Stability
 
@@ -377,20 +415,26 @@ The implementation maintains a history of recent scale estimates.
 Scale stability is evaluated using the relative spread of the estimates:
 
 $$
-\text{Spread}
+\boxed{
+\mathrm{Spread}
 =
-\frac{\lambda_{max}-\lambda_{min}}{\lambda}
+\frac{
+\lambda_{\max}-\lambda_{\min}
+}{
+\lambda
+}
+}
 $$
 
 The scale is considered stable when:
 
 $$
-\text{Spread}<\text{stability threshold}
+\mathrm{Spread}
+<
+\mathrm{stability\ threshold}
 $$
 
 The node can optionally publish metric odometry only after the scale becomes stable.
-
----
 
 ## 7. Metric Odometry Generation
 
@@ -399,19 +443,25 @@ Once a valid scale estimate is available, the VO translation is converted into m
 For consecutive VO positions:
 
 $$
-\Delta\mathbf p_{vo}
+\boxed{
+\Delta\mathbf{p}_{vo}
 =
-\mathbf p_{vo,k}-\mathbf p_{vo,k-1}
+\mathbf{p}_{vo,k}
+-
+\mathbf{p}_{vo,k-1}
+}
 $$
 
 Metric position is updated as:
 
 $$
-\mathbf p_{metric,k}
+\boxed{
+\mathbf{p}_{metric,k}
 =
-\mathbf p_{metric,k-1}
+\mathbf{p}_{metric,k-1}
 +
-\lambda R\Delta\mathbf p_{vo}
+\lambda R\Delta\mathbf{p}_{vo}
+}
 $$
 
 The rotation can optionally be applied to express the metric trajectory in the gravity-aligned IMU world frame.
@@ -419,16 +469,20 @@ The rotation can optionally be applied to express the metric trajectory in the g
 Metric velocity is calculated as:
 
 $$
-\mathbf v_{metric}
+\boxed{
+\mathbf{v}_{metric}
 =
-\frac{\lambda R\Delta\mathbf p_{vo}}{\Delta t}
+\frac{
+\lambda R\Delta\mathbf{p}_{vo}
+}{
+\Delta t
+}
+}
 $$
 
 The velocity is converted into the child/body frame before publishing the ROS 2 odometry message.
 
 The angular velocity is passed through from the input odometry.
-
----
 
 ## 8. ROS 2 Interfaces
 
@@ -447,26 +501,22 @@ The angular velocity is passed through from the input odometry.
 
 The input topics can be changed using ROS 2 parameters.
 
----
-
 ## 9. ROS 2 Parameters
 
 | Parameter | Default | Description |
-|---|---:|---|
+|---|---|---|
 | `imu_topic` | `/cube/imu` | IMU input topic |
 | `odom_topic` | `/monocular/odom` | Monocular VO input topic |
 | `metric_odom_topic` | `/metric_odom` | Metric odometry output topic |
-| `window_frames` | 36 | Number of odometry intervals used to construct each window |
-| `min_imu_displacement` | 0.005 | Minimum accepted IMU second-difference magnitude |
-| `gravity` | 9.80665 | Gravitational acceleration |
-| `forgetting` | 1.0 | Forgetting factor for historical measurements |
-| `stability_threshold` | 0.02 | Relative scale spread threshold |
-| `publish_only_when_stable` | false | Publish only after scale stability |
-| `rotate_to_gravity_frame` | false | Rotate output into the gravity-aligned world frame |
+| `window_frames` | `36` | Number of odometry intervals used to construct each window |
+| `min_imu_displacement` | `0.005` | Minimum accepted IMU second-difference magnitude |
+| `gravity` | `9.80665` | Gravitational acceleration |
+| `forgetting` | `1.0` | Forgetting factor for historical measurements |
+| `stability_threshold` | `0.02` | Relative scale spread threshold |
+| `publish_only_when_stable` | `false` | Publish only after scale stability |
+| `rotate_to_gravity_frame` | `false` | Rotate output into the gravity-aligned world frame |
 | `frame_id` | Empty | Optional output parent frame override |
 | `child_frame_id` | Empty | Optional output child frame override |
-
----
 
 ## 10. Building
 
@@ -480,9 +530,6 @@ Required dependencies include:
 - sensor_msgs
 - nav_msgs
 - builtin_interfaces
-
----
-
 
 ## 11. Monitoring
 
@@ -518,21 +565,17 @@ Scale 6.6437 (pairs 25, spread 1.25 % STABLE)
 bias [0.0123 -0.0045 0.0182] m/s^2
 ```
 
----
-
 ## 12. Important Assumptions and Limitations
 
-1. The IMU orientation must be valid and correctly represent the body-to-world rotation.
-2. Gravity compensation assumes a gravity-aligned world frame with positive Z upwards.
-3. IMU and VO timestamps must be synchronized.
-4. The IMU integration assumes sufficiently high sampling frequency and limited measurement gaps.
-5. The current bias model assumes a constant world-frame acceleration bias.
-6. Camera-IMU lever-arm displacement is neglected.
-7. The estimator requires sufficient translational acceleration excitation.
-8. Pure rotation and constant-velocity motion do not provide sufficient information for reliable scale estimation.
-9. The VO trajectory must remain consistent and should not undergo unhandled map resets or coordinate-frame discontinuities.
-
----
+- The IMU orientation must be valid and correctly represent the body-to-world rotation.
+- Gravity compensation assumes a gravity-aligned world frame with positive Z upwards.
+- IMU and VO timestamps must be synchronized.
+- The IMU integration assumes sufficiently high sampling frequency and limited measurement gaps.
+- The current bias model assumes a constant world-frame acceleration bias.
+- Camera-IMU lever-arm displacement is neglected.
+- The estimator requires sufficient translational acceleration excitation.
+- Pure rotation and constant-velocity motion do not provide sufficient information for reliable scale estimation.
+- The VO trajectory must remain consistent and should not undergo unhandled map resets or coordinate-frame discontinuities.
 
 ## 13. Future Improvements
 
@@ -546,10 +589,9 @@ Potential extensions include:
 - Integration into an Error-State Extended Kalman Filter (ES-EKF).
 - Fusion with barometer and GPS measurements for additional metric constraints.
 
----
-
 ## 14. Author
 
 **Shaik Abdul Kader**
 
 Repository: [Monocular Scale Metric Estimation](https://github.com/Shaik-abdul-kader/Monocular-Scale-Metric-Estimation)
+
